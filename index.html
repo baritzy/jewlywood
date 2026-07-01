@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jewlywood – ספר לנו על הפרויקט שלך</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!--
+  ═══════════════════════════════════════════════════════
+  EMAIL SETUP – EmailJS (Free, No Backend Needed)
+  ═══════════════════════════════════════════════════════
+  1. Go to https://www.emailjs.com/ and create a free account
+  2. Add an Email Service (connect your Gmail jewlywood@gmail.com)
+  3. Create an Email Template with these variables:
+     {{from_name}}, {{business_name}}, {{phone}}, {{link}},
+     {{domain}}, {{goal}}, {{style}}, {{assets}}, {{quantity}}
+  4. Replace the three placeholders below:
+     - YOUR_PUBLIC_KEY   → Account → API Keys → Public Key
+     - YOUR_SERVICE_ID   → Email Services → Service ID
+     - YOUR_TEMPLATE_ID  → Email Templates → Template ID
+  ═══════════════════════════════════════════════════════
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <style>
+    /* ── Tokens ─────────────────────────────────────────── */
+    :root {
+      --bg:          #f0ebe0;
+      --surface:     #e8e1d4;
+      --card:        #fdf9f3;
+      --card-hover:  #f8f2e6;
+      --gold:        #c9a84c;
+      --gold-lt:     #e6c96a;
+      --gold-dim:    #8a6820;
+      --border:      rgba(180,140,50,.2);
+      --border-sel:  rgba(180,140,50,.55);
+      --text:        #1e1a12;
+      --text-2:      #7a6e5c;
+      --text-3:      #b0a48c;
+      --danger:      #c04040;
+      --r-card:      14px;
+      --r-input:     10px;
+      --transition:  .22s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── Reset ──────────────────────────────────────────── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Heebo', sans-serif;
+      direction: rtl;
+      text-align: right;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ── Cinematic Background ───────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 100% 55% at 50% -5%,  rgba(201,168,76,.10) 0%, transparent 65%),
+        radial-gradient(ellipse 60%  50% at 15% 90%,  rgba(210,190,140,.08) 0%, transparent 60%),
+        radial-gradient(ellipse 80%  80% at 85% 20%,  rgba(201,168,76,.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Film grain */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.032'/%3E%3C/svg%3E");
+      opacity: .18;
+      pointer-events: none;
+    }
+
+    /* ── Layout ─────────────────────────────────────────── */
+    .page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 20px 80px;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 0 0;
+    }
+
+    .logo-wrap img {
+      height: 160px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 8px rgba(180,140,30,.22));
+    }
+
+    .logo-fallback {
+      display: none;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: .06em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    /* ── Hero title ─────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      max-width: 760px;
+      margin: 16px auto 52px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 22px;
+    }
+
+    .eyebrow::before,
+    .eyebrow::after {
+      content: '';
+      width: 28px; height: 1px;
+      background: linear-gradient(to left, transparent, var(--gold-dim));
+    }
+    .eyebrow::after {
+      background: linear-gradient(to right, transparent, var(--gold-dim));
+    }
+
+    h1 {
+      font-size: clamp(24px, 4.5vw, 46px);
+      font-weight: 800;
+      line-height: 1.32;
+      letter-spacing: -.025em;
+      color: var(--text);
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(130deg, var(--gold-lt), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Progress ───────────────────────────────────────── */
+    .progress-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .progress-label { font-size: 12px; color: var(--text-2); }
+    .progress-pct   { font-size: 13px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+    .progress-track {
+      height: 2px;
+      background: rgba(0,0,0,.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(to left, var(--gold-lt), var(--gold-dim));
+      transition: width .65s cubic-bezier(.4,0,.2,1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(to left, transparent 0%, rgba(255,255,255,.45) 50%, transparent 100%);
+      animation: shimmer 2.4s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { transform: translateX(100%); }
+      100% { transform: translateX(-300%); }
+    }
+
+    /* ── Card ───────────────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 52px 44px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top golden line */
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(to left, transparent 5%, var(--gold-dim) 40%, var(--gold-dim) 60%, transparent 95%);
+      opacity: .6;
+    }
+
+    /* Corner ornaments */
+    .orn {
+      position: absolute;
+      width: 22px; height: 22px;
+      opacity: .22;
+    }
+    .orn-tl { top: 18px; left: 18px;  border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); }
+    .orn-br { bottom: 18px; right: 18px; border-bottom: 1px solid var(--gold); border-right: 1px solid var(--gold); }
+
+    /* ── Steps ──────────────────────────────────────────── */
+    .step { display: none; }
+    .step.active {
+      display: block;
+      animation: fadeUp .38s cubic-bezier(.4,0,.2,1);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-label {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.42;
+      letter-spacing: -.01em;
+      color: var(--text);
+      margin-bottom: 28px;
+    }
+
+    /* ── Text inputs ────────────────────────────────────── */
+    .t-input {
+      width: 100%;
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: var(--r-input);
+      padding: 16px 18px;
+      color: var(--text);
+      font-family: 'Heebo', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      direction: rtl;
+      text-align: right;
+      transition: border-color var(--transition), background var(--transition);
+      resize: vertical;
+    }
+
+    .t-input:focus {
+      outline: none;
+      border-color: rgba(201,168,76,.4);
+      background: rgba(201,168,76,.03);
+    }
+
+    .t-input::placeholder { color: var(--text-3); }
+
+    textarea.t-input { min-height: 100px; }
+
+    /* ── Radio cards ────────────────────────────────────── */
+    .options { display: flex; flex-direction: column; gap: 10px; }
+
+    .opt       { position: relative; }
+    .opt input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+    .opt-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(0,0,0,.1);
+      border-radius: var(--r-card);
+      cursor: pointer;
+      transition:
+        background var(--transition),
+        border-color var(--transition),
+        transform .15s ease;
+      user-select: none;
+    }
+
+    .opt-label:hover {
+      background: rgba(201,168,76,.045);
+      border-color: rgba(201,168,76,.22);
+    }
+
+    .opt-label:active { transform: scale(.995); }
+
+    .opt input:checked + .opt-label {
+      background: rgba(201,168,76,.08);
+      border-color: var(--border-sel);
+    }
+
+    .opt-text {
+      font-size: 15px;
+      color: var(--text);
+      font-weight: 400;
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .opt input:checked + .opt-label .opt-text {
+      font-weight: 600;
+    }
+
+    .opt-dot {
+      flex-shrink: 0;
+      width: 19px; height: 19px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,.2);
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .opt input:checked + .opt-label .opt-dot {
+      border-color: var(--gold);
+      background: var(--gold);
+      box-shadow: 0 0 10px rgba(201,168,76,.35);
+    }
+
+    .opt input:checked + .opt-label .opt-dot::after {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--bg);
+    }
+
+    /* "Other" expandable text */
+    .other-expand {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height .32s cubic-bezier(.4,0,.2,1), opacity .25s ease;
+      opacity: 0;
+      margin-top: 0;
+    }
+
+    .other-expand.open {
+      max-height: 130px;
+      opacity: 1;
+      margin-top: 10px;
+    }
+
+    /* ── Contact fields ─────────────────────────────────── */
+    .fields { display: flex; flex-direction: column; gap: 18px; }
+
+    .field { display: flex; flex-direction: column; gap: 7px; }
+
+    .field-lbl {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: .01em;
+    }
+
+    .field-lbl .req { color: var(--gold); margin-right: 2px; }
+
+    .f-input {
+      width: 100%;
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: var(--r-input);
+      padding: 13px 16px;
+      color: var(--text);
+      font-family: 'Heebo', sans-serif;
+      font-size: 15px;
+      direction: rtl;
+      text-align: right;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .f-input:focus {
+      outline: none;
+      border-color: rgba(201,168,76,.4);
+      background: rgba(201,168,76,.03);
+    }
+
+    .f-input::placeholder { color: var(--text-3); }
+
+    /* ── Error ──────────────────────────────────────────── */
+    .err {
+      font-size: 12.5px;
+      color: var(--danger);
+      margin-top: 12px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+
+    .err.show { opacity: 1; transform: translateY(0); }
+
+    /* ── Nav buttons ────────────────────────────────────── */
+    .nav {
+      display: flex;
+      flex-direction: row-reverse;   /* RTL: primary action on right */
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 38px;
+      gap: 12px;
+    }
+
+    .btn {
+      font-family: 'Heebo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 30px;
+      cursor: pointer;
+      transition: all var(--transition);
+      letter-spacing: .01em;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold-lt) 0%, var(--gold) 55%, var(--gold-dim) 100%);
+      color: #080808;
+      min-width: 148px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(201,168,76,.28);
+    }
+
+    .btn-primary:active { transform: translateY(0); filter: brightness(.95); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-2);
+      border: 1px solid rgba(0,0,0,.15);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(0,0,0,.28);
+      color: var(--text);
+    }
+
+    .btn-ghost.hidden { visibility: hidden; pointer-events: none; }
+
+    /* ── Thank you screen ───────────────────────────────── */
+    #thanks {
+      display: none;
+      text-align: center;
+      padding: 12px 0 8px;
+      animation: fadeUp .5s cubic-bezier(.4,0,.2,1);
+    }
+
+    #thanks.active { display: block; }
+
+    .ty-icon {
+      width: 68px; height: 68px;
+      margin: 0 auto 28px;
+      border: 1px solid rgba(201,168,76,.3);
+      border-radius: 50%;
+      background: rgba(201,168,76,.07);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+
+    #thanks h2 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: 14px;
+    }
+
+    #thanks p {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-2);
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    #thanks p strong { color: var(--gold); font-weight: 600; }
+
+    /* ── Responsive ─────────────────────────────────────── */
+    @media (max-width: 640px) {
+      header { padding-top: 20px; }
+
+      .hero { margin: 36px auto 40px; }
+
+      .card {
+        padding: 30px 22px 28px;
+        border-radius: 16px;
+      }
+
+      .q-label { font-size: 17px; }
+
+      .nav {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .btn-primary, .btn-ghost { width: 100%; text-align: center; min-width: unset; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── Header ───────────────────────────── -->
+  <header>
+    <div class="logo-wrap">
+      <img
+        src="Jewlywood%20logo.png"
+        alt="Jewlywood"
+        onerror="this.style.display='none'; document.querySelector('.logo-fallback').style.display='block';"
+      >
+      <span class="logo-fallback">JEWLYWOOD</span>
+    </div>
+  </header>
+
+  <!-- ── Hero ─────────────────────────────── -->
+  <div class="hero">
+    <div class="eyebrow">AI Video Production</div>
+    <h1>כמה שאלות מהירות שיעזרו לנו<br>להפוך את <em>החזון שלך</em><br>לוידאו מדהים</h1>
+  </div>
+
+  <!-- ── Progress bar ──────────────────────── -->
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span class="progress-label" id="progLabel">שלב 1 מתוך 6</span>
+      <span class="progress-pct"   id="progPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- ── Quiz card ─────────────────────────── -->
+  <div class="card" id="card">
+    <div class="orn orn-tl"></div>
+    <div class="orn orn-br"></div>
+
+    <!-- ── Step 1 ── open text ──────────────── -->
+    <div class="step active" id="s1">
+      <div class="q-label">מה התחום העיקרי של העסק/המותג שלך?</div>
+      <textarea
+        class="t-input"
+        id="q1"
+        placeholder='למשל: קוסמטיקה, נדל"ן, מסעדה, אפליקציה, ביגוד...'
+      ></textarea>
+      <div class="err" id="e1">אנא ענה על השאלה לפני שממשיכים 👆</div>
+    </div>
+
+    <!-- ── Step 2 ── multiple choice ─────────── -->
+    <div class="step" id="s2">
+      <div class="q-label">מה המטרה המרכזית של הסרטון?</div>
+      <div class="options">
+
+        <label class="opt">
+          <input type="radio" name="q2" value="קמפיין ממומן למכירות (Performance)">
+          <div class="opt-label">
+            <span class="opt-text">קמפיין ממומן למכירות (Performance)</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q2" value="סרטון הסבר על מוצר/שירות (Explainer)">
+          <div class="opt-label">
+            <span class="opt-text">סרטון הסבר על מוצר/שירות (Explainer)</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q2" value="תכנים שוטפים לרשתות חברתיות (Reels/TikTok)">
+          <div class="opt-label">
+            <span class="opt-text">תכנים שוטפים לרשתות חברתיות (Reels/TikTok)</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q2" value="סרטון תדמית/מיתוג למעסיק">
+          <div class="opt-label">
+            <span class="opt-text">סרטון תדמית/מיתוג למעסיק</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt" id="otherOpt">
+          <input type="radio" name="q2" value="אחר" id="q2other">
+          <div class="opt-label">
+            <span class="opt-text">אחר</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+      </div>
+
+      <!-- "Other" free text expansion -->
+      <div class="other-expand" id="otherExpand">
+        <textarea
+          class="t-input"
+          id="q2otherText"
+          rows="2"
+          placeholder="ספר לנו על המטרה שלך..."
+        ></textarea>
+      </div>
+
+      <div class="err" id="e2">אנא בחר אפשרות לפני שממשיכים</div>
+    </div>
+
+    <!-- ── Step 3 ── style ────────────────── -->
+    <div class="step" id="s3">
+      <div class="q-label">איזה "סגנון" וידאו הכי קרוב למה שדמיינת?</div>
+      <div class="options">
+
+        <label class="opt">
+          <input type="radio" name="q3" value="ריאליסטי (נראה כמו צילום אמיתי)">
+          <div class="opt-label">
+            <span class="opt-text">ריאליסטי (נראה כמו צילום אמיתי)</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q3" value="אנימציה/סגנון אמנותי">
+          <div class="opt-label">
+            <span class="opt-text">אנימציה/סגנון אמנותי</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q3" value="דובר AI שמסביר על העסק">
+          <div class="opt-label">
+            <span class="opt-text">דובר AI שמסביר על העסק</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q3" value="אני לא בטוח/ה, אשמח לייעוץ">
+          <div class="opt-label">
+            <span class="opt-text">אני לא בטוח/ה, אשמח לייעוץ</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+      </div>
+      <div class="err" id="e3">אנא בחר אפשרות לפני שממשיכים</div>
+    </div>
+
+    <!-- ── Step 4 ── assets ───────────────── -->
+    <div class="step" id="s4">
+      <div class="q-label">האם יש לכם חומרי גלם קיימים?</div>
+      <div class="options">
+
+        <label class="opt">
+          <input type="radio" name="q4" value="יש לנו הכל (תסריט, צילומי מוצר, לוגו)">
+          <div class="opt-label">
+            <span class="opt-text">יש לנו הכל (תסריט, צילומי מוצר, לוגו)</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q4" value="יש לנו חלק (צריכים עזרה עם תסריט או השלמות וידאו)">
+          <div class="opt-label">
+            <span class="opt-text">יש לנו חלק (צריכים עזרה עם תסריט או השלמות וידאו)</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q4" value="אין כלום, רוצים ייצור מלא מאפס ב-AI">
+          <div class="opt-label">
+            <span class="opt-text">אין כלום, רוצים ייצור מלא מאפס ב-AI</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+      </div>
+      <div class="err" id="e4">אנא בחר אפשרות לפני שממשיכים</div>
+    </div>
+
+    <!-- ── Step 5 ── quantity ─────────────── -->
+    <div class="step" id="s5">
+      <div class="q-label">מהי כמות הסרטונים שאתם צריכים?</div>
+      <div class="options">
+
+        <label class="opt">
+          <input type="radio" name="q5" value="סרטון אחד ממוקד">
+          <div class="opt-label">
+            <span class="opt-text">סרטון אחד ממוקד</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q5" value="חבילה של 3–5 סרטונים (למשל לקמפיין מסויים)">
+          <div class="opt-label">
+            <span class="opt-text">חבילה של 3–5 סרטונים (למשל לקמפיין מסויים)</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+        <label class="opt">
+          <input type="radio" name="q5" value="אספקה חודשית קבועה של תוכן">
+          <div class="opt-label">
+            <span class="opt-text">אספקה חודשית קבועה של תוכן</span>
+            <span class="opt-dot"></span>
+          </div>
+        </label>
+
+      </div>
+      <div class="err" id="e5">אנא בחר אפשרות לפני שממשיכים</div>
+    </div>
+
+    <!-- ── Step 6 ── contact ──────────────── -->
+    <div class="step" id="s6">
+      <div class="q-label">פרטים אחרונים כדי שנוכל לחזור אליך עם הצעה מדויקת:</div>
+      <div class="fields">
+
+        <div class="field">
+          <label class="field-lbl" for="fname">שם מלא <span class="req">*</span></label>
+          <input type="text"  class="f-input" id="fname"  placeholder="ישראל ישראלי" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label class="field-lbl" for="fbiz">שם העסק <span class="req">*</span></label>
+          <input type="text"  class="f-input" id="fbiz"   placeholder="שם החברה/המותג" autocomplete="organization">
+        </div>
+
+        <div class="field">
+          <label class="field-lbl" for="fphone">טלפון <span class="req">*</span></label>
+          <input type="tel"   class="f-input" id="fphone" placeholder="050-0000000" autocomplete="tel">
+        </div>
+
+        <div class="field">
+          <label class="field-lbl" for="flink">קישור לאתר/אינסטגרם <span style="color:var(--text-3); font-weight:400;">(אופציונלי)</span></label>
+          <input type="text"  class="f-input" id="flink"  placeholder="https://... או @username">
+        </div>
+
+      </div>
+      <div class="err" id="e6">אנא מלא את כל השדות הנדרשים</div>
+    </div>
+
+    <!-- ── Thank you ──────────────────────── -->
+    <div id="thanks">
+      <div class="ty-icon">✦</div>
+      <h2>קיבלנו! תודה רבה 🙏</h2>
+      <p>נחזור אליך בקרוב עם <strong>הצעה מותאמת אישית</strong>.<br>מחכים להפוך את החזון שלך למציאות.</p>
+    </div>
+
+    <!-- ── Navigation ─────────────────────── -->
+    <div class="nav" id="nav">
+      <button class="btn btn-primary" id="btnNext" onclick="next()">שלב הבא</button>
+      <button class="btn btn-ghost  hidden" id="btnPrev" onclick="prev()">שלב קודם</button>
+    </div>
+  </div><!-- /card -->
+
+</div><!-- /page -->
+
+<script>
+  /* ─── Config ──────────────────────────────────────────── */
+  const EMAILJS_PUBLIC_KEY  = 'OSY0isbdKgFZHNY5Y';
+  const EMAILJS_SERVICE_ID  = 'service_qx7pswg';
+  const EMAILJS_TEMPLATE_ID = 'template_wqhrh8p';
+
+  const TO_EMAIL = 'jewlywood@gmail.com';
+
+  /* ─── State ───────────────────────────────────────────── */
+  let cur = 1;
+  const TOTAL = 6;
+
+  /* ─── Init EmailJS ────────────────────────────────────── */
+  try { emailjs.init(EMAILJS_PUBLIC_KEY); } catch(e) {}
+
+  /* ─── Progress ────────────────────────────────────────── */
+  function updateProgress() {
+    const pct = Math.round(((cur - 1) / TOTAL) * 100);
+    document.getElementById('progFill').style.width  = pct + '%';
+    document.getElementById('progPct').textContent   = pct + '%';
+    document.getElementById('progLabel').textContent = `שלב ${cur} מתוך ${TOTAL}`;
+  }
+
+  /* ─── Show step ───────────────────────────────────────── */
+  function showStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('s' + n).classList.add('active');
+
+    const btnNext = document.getElementById('btnNext');
+    const btnPrev = document.getElementById('btnPrev');
+
+    if (n === TOTAL) {
+      btnNext.textContent = 'סיים ושלח ✦';
+      btnNext.onclick     = submit;
+    } else {
+      btnNext.textContent = 'שלב הבא';
+      btnNext.onclick     = next;
+    }
+
+    btnPrev.classList.toggle('hidden', n <= 1);
+    updateProgress();
+  }
+
+  /* ─── Validation ──────────────────────────────────────── */
+  function validate(n) {
+    const errEl = document.getElementById('e' + n);
+    errEl.classList.remove('show');
+
+    if (n === 1) {
+      if (!document.getElementById('q1').value.trim()) {
+        errEl.classList.add('show'); return false;
+      }
+    } else if (n >= 2 && n <= 5) {
+      const sel = document.querySelector(`input[name="q${n}"]:checked`);
+      if (!sel) { errEl.classList.add('show'); return false; }
+    } else if (n === 6) {
+      const ok = ['fname','fbiz','fphone'].every(id => document.getElementById(id).value.trim());
+      if (!ok) { errEl.classList.add('show'); return false; }
+    }
+    return true;
+  }
+
+  /* ─── Navigation ──────────────────────────────────────── */
+  function next() {
+    if (!validate(cur)) return;
+    if (cur < TOTAL) { cur++; showStep(cur); }
+  }
+
+  function prev() {
+    if (cur > 1) { cur--; showStep(cur); }
+  }
+
+  /* ─── "Other" toggle ──────────────────────────────────── */
+  document.getElementById('q2other').addEventListener('change', function() {
+    document.getElementById('otherExpand').classList.toggle('open', this.checked);
+  });
+
+  document.querySelectorAll('input[name="q2"]').forEach(r => {
+    if (r.id !== 'q2other') {
+      r.addEventListener('change', () => {
+        document.getElementById('otherExpand').classList.remove('open');
+      });
+    }
+  });
+
+  /* ─── Collect data ────────────────────────────────────── */
+  function getData() {
+    const q2val   = document.querySelector('input[name="q2"]:checked')?.value || '';
+    const q2extra = document.getElementById('q2otherText').value.trim();
+    const q2full  = (q2val === 'אחר' && q2extra) ? `אחר: ${q2extra}` : q2val;
+
+    return {
+      from_name:    document.getElementById('fname').value.trim(),
+      business_name:document.getElementById('fbiz').value.trim(),
+      phone:        document.getElementById('fphone').value.trim(),
+      link:         document.getElementById('flink').value.trim() || 'לא צוין',
+      domain:       document.getElementById('q1').value.trim(),
+      goal:         q2full,
+      style:        document.querySelector('input[name="q3"]:checked')?.value || '',
+      assets:       document.querySelector('input[name="q4"]:checked')?.value || '',
+      quantity:     document.querySelector('input[name="q5"]:checked')?.value || '',
+    };
+  }
+
+  /* ─── Submit ──────────────────────────────────────────── */
+  async function submit() {
+    if (!validate(6)) return;
+
+    const data = getData();
+    const btn  = document.getElementById('btnNext');
+    btn.textContent = 'שולח...';
+    btn.disabled    = true;
+
+    let sent = false;
+
+    /* Try EmailJS first */
+    if (EMAILJS_PUBLIC_KEY !== 'YOUR_PUBLIC_KEY') {
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          ...data,
+          to_email: TO_EMAIL,
+        });
+        sent = true;
+      } catch(err) {
+        console.warn('EmailJS failed, falling back to mailto:', err);
+      }
+    }
+
+    /* Fallback: mailto */
+    if (!sent) {
+      const subject = encodeURIComponent(`ליד חדש מהאתר – ${data.business_name} | ${data.from_name}`);
+      const body    = encodeURIComponent(
+        `📬 פנייה חדשה מהשאלון באתר Jewlywood\n` +
+        `════════════════════════════════\n\n` +
+        `👤 שם מלא:      ${data.from_name}\n` +
+        `🏢 שם עסק:      ${data.business_name}\n` +
+        `📞 טלפון:       ${data.phone}\n` +
+        `🔗 קישור:       ${data.link}\n\n` +
+        `════════════════════════════════\n\n` +
+        `📌 תחום העסק:\n${data.domain}\n\n` +
+        `🎯 מטרת הסרטון:\n${data.goal}\n\n` +
+        `🎬 סגנון וידאו:\n${data.style}\n\n` +
+        `📦 חומרי גלם:\n${data.assets}\n\n` +
+        `🎞️ כמות סרטונים:\n${data.quantity}\n\n` +
+        `════════════════════════════════\n` +
+        `נשלח מהשאלון באתר Jewlywood`
+      );
+      window.location.href = `mailto:${TO_EMAIL}?subject=${subject}&body=${body}`;
+    }
+
+    /* Show thank-you */
+    setTimeout(() => {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('thanks').classList.add('active');
+      document.getElementById('nav').style.display    = 'none';
+      document.getElementById('progFill').style.width = '100%';
+      document.getElementById('progPct').textContent  = '100%';
+      document.getElementById('progLabel').textContent = '✦ הושלם';
+    }, sent ? 300 : 900);
+  }
+
+  /* ─── Init ────────────────────────────────────────────── */
+  updateProgress();
+</script>
+</body>
+</html>
